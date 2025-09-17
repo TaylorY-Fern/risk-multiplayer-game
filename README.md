@@ -1,6 +1,43 @@
-# Risk Game - Backend API
+# 🎲 Risk - Online Multiplayer Board Game
 
-## Overview
+[![Play Now](https://img.shields.io/badge/Play%20Now-Live%20Demo-success)](https://risk-frontend-morphvm-dmtwug7c.http.cloud.morph.so)
+[![Backend API](https://img.shields.io/badge/Backend-API-blue)](https://risk-backend-morphvm-dmtwug7c.http.cloud.morph.so)
+
+A fully-featured online multiplayer implementation of the classic Risk board game, built with Node.js, Socket.IO, and vanilla JavaScript.
+
+## 🎮 Play Now!
+
+**Live Game:** https://risk-frontend-morphvm-dmtwug7c.http.cloud.morph.so
+
+Just open the link, create a room, and share the code with friends!
+
+## 📷 Screenshots
+
+*Classic Risk gameplay with 42 territories across 6 continents, supporting 2-6 players in real-time multiplayer battles!*
+
+## ✨ Features
+
+- **Real-time Multiplayer**: 2-6 players per game room
+- **Room System**: Create/join games with 6-character room codes  
+- **Full Risk Rules**: Complete implementation of classic Risk board game
+- **Interactive Map**: SVG-based world map with 42 territories
+- **Live Updates**: All moves instantly visible to all players
+- **Card System**: Trade cards for bonus armies
+- **Continent Bonuses**: Control continents for extra reinforcements
+- **Battle Animations**: Visual feedback for attacks
+- **Responsive Design**: Works on desktop and tablet
+- **No Login Required**: Jump straight into the action
+
+## 🎯 How to Play
+
+### Quick Start
+1. Go to the [live game](https://risk-frontend-morphvm-dmtwug7c.http.cloud.morph.so)
+2. Enter your name
+3. Create a new room or join with a code
+4. Share the room code with friends
+5. Start conquering when 2+ players join!
+
+### Game Overview
 This is the backend server for an online multiplayer Risk game. It handles game logic, room management, and real-time communication between players using Socket.IO.
 
 ## Features
