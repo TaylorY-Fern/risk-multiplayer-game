@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk - Online Multiplayer Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Menu Screen -->
+        <div id="menuScreen" class="screen active">
+            <div class="menu-container">
+                <h1 class="game-title">⚔️ RISK ⚔️</h1>
+                <p class="subtitle">Conquer the World!</p>
+                
+                <div class="menu-content">
+                    <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" />
+                    
+                    <div class="menu-buttons">
+                        <button id="createRoomBtn" class="btn btn-primary">Create Room</button>
+                        <div class="join-room-group">
+                            <input type="text" id="roomCode" placeholder="Room Code" maxlength="6" />
+                            <button id="joinRoomBtn" class="btn btn-secondary">Join Room</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menuError" class="error-message"></div>
+            </div>
+        </div>
+
+        <!-- Lobby Screen -->
+        <div id="lobbyScreen" class="screen">
+            <div class="lobby-container">
+                <h2>Game Lobby</h2>
+                <div class="room-info">
+                    <p>Room Code: <span id="roomCodeDisplay" class="room-code"></span></p>
+                    <button id="copyCodeBtn" class="btn-small">Copy</button>
+                </div>
+                
+                <div class="players-list">
+                    <h3>Players (<span id="playerCount">1</span>/6)</h3>
+                    <ul id="playersList"></ul>
+                </div>
+                
+                <div class="lobby-controls">
+                    <button id="startGameBtn" class="btn btn-primary" style="display:none;">Start Game</button>
+                    <button id="leaveLobbyBtn" class="btn btn-secondary">Leave Room</button>
+                </div>
+                
+                <div id="lobbyStatus" class="status-message"></div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-container">
+                <!-- Game Header -->
+                <div class="game-header">
+                    <div class="game-info">
+                        <span class="room-badge">Room: <span id="gameRoomCode"></span></span>
+                        <span class="phase-badge">Phase: <span id="currentPhase">Setup</span></span>
+                        <span class="turn-badge">Turn: <span id="currentPlayerTurn">-</span></span>
+                    </div>
+                    <div class="player-stats">
+                        <span>Territories: <span id="territoryCount">0</span></span>
+                        <span>Troops: <span id="troopCount">0</span></span>
+                        <span>Cards: <span id="cardCount">0</span></span>
+                        <span>Reinforcements: <span id="reinforcementCount">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Game Board -->
+                <div class="game-board">
+                    <svg id="gameMap" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Map will be drawn here -->
+                    </svg>
+                </div>
+
+                <!-- Game Controls -->
+                <div class="game-controls">
+                    <div id="reinforcementControls" class="control-panel" style="display:none;">
+                        <h3>Place Reinforcements</h3>
+                        <p>Available: <span id="availableReinforcements">0</span></p>
+                        <div class="territory-selector">
+                            <select id="reinforcementTerritory"></select>
+                            <input type="number" id="reinforcementAmount" min="1" value="1">
+                            <button id="placeReinforcementsBtn" class="btn btn-action">Place Troops</button>
+                        </div>
+                    </div>
+
+                    <div id="attackControls" class="control-panel" style="display:none;">
+                        <h3>Attack Phase</h3>
+                        <div class="attack-info">
+                            <p>From: <span id="attackFrom">-</span> (<span id="attackFromTroops">0</span> troops)</p>
+                            <p>To: <span id="attackTo">-</span> (<span id="attackToTroops">0</span> troops)</p>
+                        </div>
+                        <div class="dice-selector">
+                            <label>Attacking Dice:</label>
+                            <select id="attackDiceCount">
+                                <option value="1">1 Die</option>
+                                <option value="2">2 Dice</option>
+                                <option value="3">3 Dice</option>
+                            </select>
+                        </div>
+                        <div class="attack-buttons">
+                            <button id="attackBtn" class="btn btn-attack">Attack!</button>
+                            <button id="cancelAttackBtn" class="btn btn-secondary">Cancel</button>
+                        </div>
+                        <div id="battleResults" class="battle-results"></div>
+                    </div>
+
+                    <div id="fortifyControls" class="control-panel" style="display:none;">
+                        <h3>Fortify Phase</h3>
+                        <div class="fortify-info">
+                            <p>From: <span id="fortifyFrom">-</span> (<span id="fortifyFromTroops">0</span> troops)</p>
+                            <p>To: <span id="fortifyTo">-</span></p>
+                        </div>
+                        <div class="fortify-selector">
+                            <input type="number" id="fortifyAmount" min="1" value="1">
+                            <button id="fortifyBtn" class="btn btn-action">Move Troops</button>
+                            <button id="cancelFortifyBtn" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div class="phase-controls">
+                        <button id="endPhaseBtn" class="btn btn-primary">End Phase</button>
+                        <button id="tradeCardsBtn" class="btn btn-secondary" style="display:none;">Trade Cards</button>
+                    </div>
+                </div>
+
+                <!-- Players Panel -->
+                <div class="players-panel">
+                    <h3>Players</h3>
+                    <div id="gamePlayersList"></div>
+                </div>
+
+                <!-- Messages -->
+                <div id="gameMessages" class="game-messages"></div>
+            </div>
+        </div>
+
+        <!-- Card Trading Modal -->
+        <div id="cardModal" class="modal">
+            <div class="modal-content">
+                <h3>Trade Cards</h3>
+                <div id="cardsList" class="cards-list"></div>
+                <div class="modal-buttons">
+                    <button id="confirmTradeBtn" class="btn btn-primary">Trade Selected</button>
+                    <button id="cancelTradeBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Victory Modal -->
+        <div id="victoryModal" class="modal">
+            <div class="modal-content victory">
+                <h2>🎉 Victory! 🎉</h2>
+                <p class="winner-text">Winner: <span id="winnerName"></span></p>
+                <button id="returnToMenuBtn" class="btn btn-primary">Return to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="map.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Risk Game Server</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            background: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .endpoint {
+            background: #f4f4f4;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .info {
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Risk Game Server</h1>
+        <div class="status">✅ Server is Running!</div>
+        
+        <h2>Available API Endpoints:</h2>
+        <div class="endpoint">GET /api/health - Check server status</div>
+        <div class="endpoint">GET /api/rooms - List all game rooms</div>
+        <div class="endpoint">GET /api/room/:roomId - Get room details</div>
+        
+        <h2>WebSocket Events:</h2>
+        <div class="endpoint">createRoom - Create a new game room</div>
+        <div class="endpoint">joinRoom - Join an existing room</div>
+        <div class="endpoint">startGame - Start the game (host only)</div>
+        <div class="endpoint">placeInitialArmy - Place initial armies</div>
+        <div class="endpoint">placeTroops - Place reinforcement troops</div>
+        <div class="endpoint">attack - Attack a territory</div>
+        <div class="endpoint">fortify - Fortify territories</div>
+        <div class="endpoint">endTurn - End your turn</div>
+        <div class="endpoint">tradeCards - Trade in cards for troops</div>
+        
+        <div class="info">
+            <h3>How to Connect:</h3>
+            <p>Connect your frontend application to this server using Socket.IO:</p>
+            <code>const socket = io('http://[server-url]:3001');</code>
+        </div>
+    </div>
+
+    <script>
+        // Test API health endpoint
+        fetch('/api/health')
+            .then(res => res.json())
+            .then(data => console.log('Server Health:', data))
+            .catch(err => console.error('Error:', err));
+    </script>
+</body>
+</html>
